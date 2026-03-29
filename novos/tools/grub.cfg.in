@@ -1,0 +1,61 @@
+##
+## NovOS GRUB Configuration
+## Bootloader menu shown when NovOS.iso is booted in VirtualBox / real hardware
+##
+
+set default=0
+set timeout=5
+set timeout_style=menu
+
+# NovOS color theme
+set color_normal=white/black
+set color_highlight=black/white
+
+menuentry "NovOS v0.1 (Normal Boot)" {
+    insmod all_video
+    insmod gfxterm
+    set gfxmode=1920x1080x32
+    terminal_output gfxterm
+
+    # Load NovCore microkernel (ELF)
+    multiboot2 /boot/novcore.elf
+    # Load initramfs (NVMe + Display drivers embedded)
+    module2 /boot/initramfs.cpio.gz --type=initramfs
+
+    boot
+}
+
+menuentry "NovOS v0.1 (Verbose Boot)" {
+    insmod all_video
+    insmod gfxterm
+    set gfxmode=1920x1080x32
+    terminal_output console
+
+    multiboot2 /boot/novcore.elf verbose=1
+    module2 /boot/initramfs.cpio.gz --type=initramfs
+
+    boot
+}
+
+menuentry "NovOS v0.1 (Recovery Mode)" {
+    insmod all_video
+    insmod gfxterm
+    set gfxmode=1024x768
+
+    multiboot2 /boot/novcore.elf recovery=1
+    module2 /boot/initramfs.cpio.gz --type=initramfs
+
+    boot
+}
+
+menuentry "NovOS v0.1 (Snapshot Rollback)" {
+    insmod all_video
+    insmod gfxterm
+
+    # Kernel reads rollback_snapshot_id from boot args
+    # nov-boot will mount the previous NovFS snapshot as root
+    multiboot2 /boot/novcore.elf rollback=1
+    module2 /boot/initramfs.cpio.gz --type=initramfs
+
+    boot
+}
